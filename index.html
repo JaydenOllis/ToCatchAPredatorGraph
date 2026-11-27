@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attention vs. Ethics Trade-Off Simulator</title>
+  <style>
+    :root {
+      --bg: #11161d;
+      --card: #19212c;
+      --border: #2b3748;
+      --text: #eef2f6;
+      --muted: #9aa7b8;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .preset-btn {
+      background: #222c3a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: #2c394b;
+      border-color: var(--accent-blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .control-val {
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .control-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .results-panel {
+      background: #131922;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric {
+      margin-bottom: 16px;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #253040;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .verdict-box {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #1b2431;
+      border-left: 4px solid var(--accent-amber);
+      font-size: 0.85rem;
+    }
+
+    .verdict-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .verdict-text {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h2>The Attention vs. Ethics Trade-Off Simulator</h2>
+      <p>Adjust production incentives to examine how ratings-driven decisions impact journalistic independence and criminal prosecution.</p>
+    </header>
+
+    <div class="presets">
+      <button class="preset-btn" onclick="applyPreset(15, 10, 0)">Traditional Investigative Journalism</button>
+      <button class="preset-btn" onclick="applyPreset(85, 80, 100)">Murphy, TX Sting (2006)</button>
+      <button class="preset-btn" onclick="applyPreset(95, 65, 20)">Modern YouTube Vigilante Channel</button>
+    </div>
+
+    <div class="grid">
+      <div class="controls">
+        <div class="control-group">
+          <div class="control-header">
+            <label for="spectacle">Dramatic Confrontation &amp; Editing</label>
+            <span class="control-val" id="spectacle-val">60%</span>
+          </div>
+          <input type="range" id="spectacle" min="0" max="100" value="60" oninput="updateModel()" />
+          <p class="control-desc">Cliffhangers, hidden cameras, and public humiliation designed for audience retention.</p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="coordination">Media–Police Operational Entanglement</label>
+            <span class="control-val" id="coordination-val">55%</span>
+          </div>
+          <input type="range" id="coordination" min="0" max="100" value="55" oninput="updateModel()" />
+          <p class="control-desc">Degree to which television producers direct sting logistics or accompany police raids.</p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="payout">Financial Payouts to Vigilante Decoys</label>
+            <span class="control-val" id="payout-val">$50k</span>
+          </div>
+          <input type="range" id="payout" min="0" max="100" value="50" oninput="updateModel()" />
+          <p class="control-desc">Consulting fees paid to external decoy groups (e.g., Perverted Justice).</p>
+        </div>
+      </div>
+
+      <div class="results-panel">
+        <div>
+          <div class="metric">
+            <div class="metric-top">
+              <span>Projected Audience &amp; Viral Reach</span>
+              <span id="reach-label">6.8M Viewers</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="reach-bar" style="background-color: var(--accent-blue);"></div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-top">
+              <span>Journalistic Independence</span>
+              <span id="ethics-label">48%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="ethics-bar" style="background-color: var(--accent-green);"></div>
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-top">
+              <span>Prosecutorial &amp; Due Process Viability</span>
+              <span id="legal-label">44%</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="legal-bar" style="background-color: var(--accent-amber);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-box" id="verdict-box">
+          <span class="verdict-title" id="verdict-title">Hybrid Infotainment Zone</span>
+          <span class="verdict-text" id="verdict-text">High dramatic appeal draws strong ratings, but blurred boundaries begin introducing evidentiary and ethical risks.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function applyPreset(spectacle, coordination, payout) {
+      document.getElementById("spectacle").value = spectacle;
+      document.getElementById("coordination").value = coordination;
+      document.getElementById("payout").value = payout;
+      updateModel();
+    }
+
+    function updateModel() {
+      const spectacle = Number(document.getElementById("spectacle").value);
+      const coordination = Number(document.getElementById("coordination").value);
+      const payout = Number(document.getElementById("payout").value);
+
+      // Update slider readouts
+      document.getElementById("spectacle-val").textContent = spectacle + "%";
+      document.getElementById("coordination-val").textContent = coordination + "%";
+      document.getElementById("payout-val").textContent = "$" + payout + "k";
+
+      // Calculate Audience Reach (weighted heavily toward spectacle & confrontation)
+      const reachScore = Math.min(100, Math.round(spectacle * 0.65 + coordination * 0.25 + payout * 0.1));
+      const estimatedViewers = (1.5 + (reachScore / 100) * 10.5).toFixed(1);
+
+      // Calculate Journalistic Independence (penalized by paying sources and acting as law enforcement)
+      const ethicsScore = Math.max(5, Math.round(100 - (payout * 0.45 + coordination * 0.35 + spectacle * 0.2)));
+
+      // Calculate Prosecutorial Viability (penalized by entanglement, chain-of-custody risks, and entrapment claims)
+      const legalScore = Math.max(0, Math.round(100 - (coordination * 0.5 + payout * 0.3 + spectacle * 0.2)));
+
+      // Update Reach Bar
+      document.getElementById("reach-label").textContent = estimatedViewers + "M Viewers / Views";
+      document.getElementById("reach-bar").style.width = reachScore + "%";
+
+      // Update Ethics Bar
+      const ethicsBar = document.getElementById("ethics-bar");
+      document.getElementById("ethics-label").textContent = ethicsScore + "%";
+      ethicsBar.style.width = ethicsScore + "%";
+      ethicsBar.style.backgroundColor = ethicsScore > 65 ? "var(--accent-green)" : ethicsScore > 35 ? "var(--accent-amber)" : "var(--accent-red)";
+
+      // Update Legal Bar
+      const legalBar = document.getElementById("legal-bar");
+      document.getElementById("legal-label").textContent = legalScore + "%";
+      legalBar.style.width = legalScore + "%";
+      legalBar.style.backgroundColor = legalScore > 65 ? "var(--accent-green)" : legalScore > 35 ? "var(--accent-amber)" : "var(--accent-red)";
+
+      // Dynamic Analytical Verdict
+      const box = document.getElementById("verdict-box");
+      const title = document.getElementById("verdict-title");
+      const text = document.getElementById("verdict-text");
+
+      if (legalScore <= 22 && reachScore >= 75) {
+        box.style.borderLeftColor = "var(--accent-red)";
+        title.textContent = "Spectacle Over Justice (Murphy, TX Scenario)";
+        text.textContent = "Maximum ratings and viral potential, but heavy financial payouts and police-media entanglement compromise evidence and chain of custody—risking dismissed charges despite arrests.";
+      } else if (ethicsScore >= 70 && legalScore >= 70) {
+        box.style.borderLeftColor = "var(--accent-green)";
+        title.textContent = "Traditional Public-Interest Reporting";
+        text.textContent = "Maintains strict editorial independence and respects due process, though lower dramatic staging typically yields smaller mainstream viewership.";
+      } else if (reachScore >= 80 && coordination < 50 && payout <= 25) {
+        box.style.borderLeftColor = "var(--accent-amber)";
+        title.textContent = "Algorithmic Vigilantism (Modern YouTube Model)";
+        text.textContent = "Low overhead and high viral confrontation drive millions of clicks, but lack of institutional oversight and amateur evidence handling frequently undermine convictions.";
+      } else {
+        box.style.borderLeftColor = "var(--accent-amber)";
+        title.textContent = "Hybrid Infotainment Zone";
+        text.textContent = "Dramatic framing boosts audience retention, while growing operational overlap between media producers and authorities begins eroding journalistic neutrality.";
+      }
+    }
+
+    // Initialize on load
+    updateModel();
+  </script>
+</body>
+</html>
